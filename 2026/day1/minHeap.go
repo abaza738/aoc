@@ -1,51 +1,44 @@
 package main
 
-import (
-	"log"
-	"slices"
-)
-
 type MinHeap []Item
 
-func (h *MinHeap) ParentIndex(index int) int {
-	return (index - 1) / 2
+func (h MinHeap) less(a, b int) bool {
+	return h[a].Frequency < h[b].Frequency
 }
 
-func (h *MinHeap) Parent(index int) Item {
-	parentIndex := (*h).ParentIndex(index)
-	if parentIndex < 0 {
-		log.Fatal("[MinHeap] Invalid parent index access attempt: accessing parent of", index)
+func (h *MinHeap) Insert(item Item) {
+	*h = append(*h, item)
+	items := *h
+	node := len(items) - 1
+	for node > 0 {
+		parent := (node - 1) / 2
+		if !items.less(node, parent) {
+			break
+		}
+		items[node], items[parent] = items[parent], items[node]
+		node = parent
 	}
-	return (*h)[parentIndex]
-}
-
-func (h *MinHeap) Peek() Item {
-	if len(*h) == 0 {
-		log.Fatal("[MinHeap] Accessing empty heap")
-	}
-	return (*h)[0]
-}
-
-func (h *MinHeap) Swap(fromIndex int, toIndex int) {
-	temp := (*h)[fromIndex]
-	(*h)[fromIndex] = (*h)[toIndex]
-	(*h)[toIndex] = temp
-}
-
-func (h *MinHeap) Insert(x Item) {
-	*h = append(*h, x)
-	h.Heapify()
 }
 
 func (h *MinHeap) YeetRoot() {
-	*h = slices.Delete(*h, 0, 1)
-	h.Heapify()
-}
-
-func (h *MinHeap) Heapify() {
-	index := len((*h)) - 1
-	for (*h).ParentIndex(index) >= 0 && (*h).Parent(index).Frequency > (*h)[index].Frequency {
-		(*h).Swap((*h).ParentIndex(index), index)
-		index = (*h).ParentIndex(index)
+	items := *h
+	size := len(items) - 1
+	items[0] = items[size]
+	items = items[:size]
+	node := 0
+	for {
+		child := 2*node + 1
+		if child >= size {
+			break
+		}
+		if child+1 < size && items.less(child+1, child) {
+			child++
+		}
+		if !items.less(child, node) {
+			break
+		}
+		items[node], items[child] = items[child], items[node]
+		node = child
 	}
+	*h = items
 }

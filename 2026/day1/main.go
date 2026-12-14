@@ -1,11 +1,9 @@
 package main
 
 import (
+	"aoc2026/utils"
 	"fmt"
-	"log"
-	"os"
 	"strconv"
-	"strings"
 )
 
 type Item struct {
@@ -17,18 +15,8 @@ func (item Item) String() string {
 	return fmt.Sprintf("%v: %v", item.Id, item.Frequency)
 }
 
-func readInput() []string {
-	file, err := os.ReadFile("./input.txt")
-
-	if err != nil {
-		log.Fatal("Unable to open input file")
-	}
-
-	return strings.Fields(string(file))
-}
-
 func main() {
-	lines := readInput()
+	lines := utils.ReadLines("input.txt")
 	freq := make(map[string]int)
 	minHeap := MinHeap{}
 	maxHeap := MaxHeap{}
